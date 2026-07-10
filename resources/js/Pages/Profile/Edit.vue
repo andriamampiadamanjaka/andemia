@@ -3,6 +3,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import DeleteUserForm from './Partials/DeleteUserForm.vue';
 import UpdatePasswordForm from './Partials/UpdatePasswordForm.vue';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm.vue';
+import { choose } from '@/i18n';
 import { Head } from '@inertiajs/vue3';
 
 defineProps({
@@ -13,17 +14,22 @@ defineProps({
         type: String,
     },
 });
+
+const copy = choose({
+    fr: { title: 'Profil' },
+    en: { title: 'Profile' },
+});
 </script>
 
 <template>
-    <Head title="Profile" />
+    <Head :title="copy.title" />
 
     <AuthenticatedLayout>
         <template #header>
             <h2
                 class="text-xl font-semibold leading-tight text-gray-800"
             >
-                Profile
+                {{ copy.title }}
             </h2>
         </template>
 

@@ -4,6 +4,7 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import { choose } from '@/i18n';
 import { Head, useForm } from '@inertiajs/vue3';
 
 const props = defineProps({
@@ -24,6 +25,21 @@ const form = useForm({
     password_confirmation: '',
 });
 
+const copy = choose({
+    fr: {
+        title: 'Reinitialiser le mot de passe',
+        password: 'Mot de passe',
+        confirmPassword: 'Confirmer le mot de passe',
+        submit: 'Reinitialiser',
+    },
+    en: {
+        title: 'Reset Password',
+        password: 'Password',
+        confirmPassword: 'Confirm Password',
+        submit: 'Reset Password',
+    },
+});
+
 const submit = () => {
     form.post(route('password.store'), {
         onFinish: () => form.reset('password', 'password_confirmation'),
@@ -33,7 +49,7 @@ const submit = () => {
 
 <template>
     <GuestLayout>
-        <Head title="Reset Password" />
+        <Head :title="copy.title" />
 
         <form @submit.prevent="submit">
             <div>
@@ -53,7 +69,7 @@ const submit = () => {
             </div>
 
             <div class="mt-4">
-                <InputLabel for="password" value="Password" />
+                <InputLabel for="password" :value="copy.password" />
 
                 <TextInput
                     id="password"
@@ -70,7 +86,7 @@ const submit = () => {
             <div class="mt-4">
                 <InputLabel
                     for="password_confirmation"
-                    value="Confirm Password"
+                    :value="copy.confirmPassword"
                 />
 
                 <TextInput
@@ -93,7 +109,7 @@ const submit = () => {
                     :class="{ 'opacity-25': form.processing }"
                     :disabled="form.processing"
                 >
-                    Reset Password
+                    {{ copy.submit }}
                 </PrimaryButton>
             </div>
         </form>

@@ -1,321 +1,275 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
+import { choose, locale } from '@/i18n';
+import video0 from '../../video/video0.mp4';
+import video1 from '../../video/video1.mp4';
+import video2 from '../../video/video2.mp4';
 
+const props = defineProps({
+    sections: {
+        type: Array,
+        default: () => [],
+    },
+});
+
+const videos = [video0, video1, video2];
+const currentVideoIndex = ref(0);
+const nextVideoIndex = ref(1);
+const currentVideoRef = ref(null);
+const nextVideoRef = ref(null);
+const isTransitioning = ref(false);
 const selectedPack = ref(null);
+const selectedSection = ref(null);
 
-const offerSections = [
-    {
-        id: 'section-i',
-        label: 'SECTION I',
-        title: 'Packs créatifs & thématiques spéciaux',
-        intro: 'Des expériences fictives pensées pour des voyageurs en quête d’un séjour sur mesure, à la fois élégant et immersif.',
-        theme: 'Photographie',
+const copy = choose({
+    fr: {
+        heroEyebrow: 'Luxury Journeys',
+        heroTitle: 'ANDEMIA PRESTIGE TRAVEL',
+        heroText: 'Vivre le luxe autrement',
+        overviewEyebrow: 'Voyages de luxe a Madagascar',
+        overviewTitle: 'Experiences exclusives concues autour d une passion ou d un moment de vie',
+        mobilityTitle: 'Mobilite Premium Andemia',
+        mobilityText: 'Des sejours haut de gamme avec vols domestiques, charters prives, transferts helicoptere et vehicules premium selon le niveau d exclusivite souhaite.',
+        mobilityCards: [
+            ['Lodges et hotels signature', 'Selectionnez des sejours raffines dans les plus beaux lieux de Madagascar.'],
+            ['Avions prives et helicoptere', 'Reliez les destinations isolees avec une logistique premium.'],
+            ['Packs sur mesure', 'Chaque pack peut etre ajuste selon vos dates, passions et attentes.'],
+        ],
+        signatureEyebrow: 'Nos voyages signature',
+        signatureTitle: 'Explorez nos packs et destinations premium',
+        emptyTitle: 'Aucun pack publie pour le moment',
+        emptyText: 'Ajoutez des sections et des packs depuis le backend pour alimenter cette page.',
+        season: 'Saison',
+        detailsOpen: 'Voir les details',
+        close: 'Fermer',
+        highlights: 'Temps forts',
+        itinerary: 'Itineraire',
+        bookingTitle: 'Comment reserver - Andemia Prestige Travel',
+        bookingSteps: [
+            ['01. Demande initiale', 'Envoyez vos dates, le nombre de participants et vos centres d interet par e-mail ou WhatsApp. Reponse sous 24h.'],
+            ['02. Questionnaire personnalise', 'Nous vous envoyons un questionnaire pour comprendre vos attentes et affiner l itineraire.'],
+            ['03. Cotation sur mesure', 'Vous recevez sous 48h une cotation detaillee avec programme, hebergements, inclusions et tarif final.'],
+            ['04. Confirmation', 'Un acompte confirme votre reservation, avec un dossier voyageur envoye avant le depart.'],
+        ],
     },
-    {
-        id: 'section-ii',
-        label: 'SECTION II',
-        title: 'THE FASCINATING WORLD SERIE',
-        intro: 'Une série fictive d’itinéraires immersifs mêlant luxe, nature, culture et moments de pause raffinés.',
-        theme: 'Luxe',
+    en: {
+        heroEyebrow: 'Luxury Journeys',
+        heroTitle: 'ANDEMIA PRESTIGE TRAVEL',
+        heroText: 'Living luxury in another way',
+        overviewEyebrow: 'Luxury travel in Madagascar',
+        overviewTitle: 'Exclusive experiences built around a passion or a life moment',
+        mobilityTitle: 'Andemia Premium Mobility',
+        mobilityText: 'High-end journeys with domestic flights, private charters, helicopter transfers and premium vehicles depending on the level of exclusivity you want.',
+        mobilityCards: [
+            ['Signature lodges and hotels', 'Select refined stays in Madagascar most beautiful places.'],
+            ['Private planes and helicopters', 'Reach remote destinations with premium logistics.'],
+            ['Tailor-made packs', 'Each pack can be adjusted around your dates, passions and expectations.'],
+        ],
+        signatureEyebrow: 'Our Signature Journeys',
+        signatureTitle: 'Explore our premium packs and destinations',
+        emptyTitle: 'No published pack yet',
+        emptyText: 'Add sections and packs from the backend to feed this page.',
+        season: 'Season',
+        detailsOpen: 'View details',
+        close: 'Close',
+        highlights: 'Highlights',
+        itinerary: 'Itinerary',
+        bookingTitle: 'How to book - Andemia Prestige Travel',
+        bookingSteps: [
+            ['01. Initial request', 'Send your dates, number of guests and interests by email or WhatsApp. Response within 24 hours.'],
+            ['02. Personalized questionnaire', 'We send a questionnaire to understand your expectations and refine the itinerary.'],
+            ['03. Tailor-made quotation', 'Within 48 hours you receive a detailed quotation with program, accommodations, inclusions and final rate.'],
+            ['04. Confirmation', 'A deposit confirms your booking, with a traveler file sent before departure.'],
+        ],
     },
-    {
-        id: 'section-iii',
-        label: 'SECTION III',
-        title: 'DESTINATIONS SIGNATURE ANDEMI',
-        intro: 'Des escapades fictives révélant les plus beaux paysages et les lieux les plus marquants de Madagascar.',
-        theme: 'Aventure',
-    },
-    {
-        id: 'section-iv',
-        label: 'SECTION IV',
-        title: 'GRAND SUD CIRCUIT — LE CIRCUIT SIGNATURE ANDEMI',
-        intro: 'Un programme fictif signature conçu pour vivre le Grand Sud avec intensité, confort et caractère.',
-        theme: 'Honeymoon',
-    },
-];
+});
 
-const packs = [
-    {
-        id: 'pack-photographe',
-        title: 'PACK PHOTOGRAPHE',
-        price: 'À partir de 8 900 €',
-        duration: '19 jours',
-        group: '2 à 6 personnes',
-        season: 'Avr-Nov (lumière optimale)',
-        theme: 'Photographie',
-        section: 'section-i',
-        image: '/images/landscape-poster.jpg',
-        subtitle: 'Huit destinations choisies pour leur valeur photographique exceptionnelle',
-        description:
-            'Un circuit volontairement long, pensé pour la lumière, les textures, la faune rare et les compositions impossibles ailleurs.',
-        highlights: [
-            'Allée des Baobabs au lever et au coucher de soleil',
-            'Tsingy de Bemaraha, Isalo, Ranomafana, Montagne d’Ambre',
-            'Masoala et Nosy Be pour les paysages marins et forestiers',
-        ],
-        itinerary: [
-            'J1-3 — Antananarivo à Morondava : Allée des Baobabs et sessions privées au lever/coucher de soleil',
-            'J4-6 — Morondava à Tsingy de Bemaraha : lumière rasante, formations karstiques et sessions multiples',
-            'J7-9 — Tsingy à Isalo : canyons sculptés, golden hour et photographie astro',
-            'J10-12 — Isalo à Ranomafana : brume matinale, forêt tropicale humide et faune endémique',
-            'J13-14 — Ranomafana à Ambositra : artisanat Zafimaniry et portraits d’artisans',
-            'J15-16 — Tana à Montagne d’Ambre : macro, cascades et lumière filtrée',
-            'J17-18 — Diego Suarez à Masoala : forêt primaire et pénétration de lumière sous canopée',
-            'J19 — Tana à Nosy Be : lagons turquoise, coucher de soleil et sorties sous-marines',
-        ],
-        accent: 'from-amber-500 to-orange-600',
-    },
-    {
-        id: 'pack-aventure-grand-sud',
-        title: 'PACK AVENTURE GRAND SUD',
-        price: 'À partir de 6 800 €',
-        duration: '12 jours',
-        group: '4 à 8 personnes',
-        season: 'Toute l’année',
-        theme: 'Aventure',
-        section: 'section-iii',
-        image: '/images/landscape-poster.svg',
-        subtitle: 'Grandes formations, circuits de piste et immersion dans la nature',
-        description:
-            'Un circuit intense et spectaculaire pour explorer les paysages les plus contrastés de Madagascar avec un rythme actif et un cadre premium.',
-        highlights: [
-            'Isalo, Anakao et routes de piste au cœur du sud',
-            'Escapades photographiques et moments d’aventure',
-            'Accompagnement local et logistique optimisée',
-        ],
-        itinerary: [
-            'J1-3 — Antananarivo à Fianarantsoa puis Isalo',
-            'J4-6 — Exploration du Sud et activités de plein air',
-            'J7-10 — Anakao et grand sud avec nuits en hébergement premium',
-            'J11-12 — Retour à Tana avec transfert privé',
-        ],
-        accent: 'from-orange-500 to-amber-600',
-    },
-    {
-        id: 'pack-anjajavy',
-        title: 'PACK ANJAJAVY',
-        price: 'Sur devis',
-        duration: '7 à 10 jours',
-        group: '2 à 8 personnes',
-        season: 'Toute l’année',
-        theme: 'Luxe',
-        section: 'section-ii',
-        image: '/images/landscape-poster.svg',
-        subtitle: 'Safari exclusif, luxe naturel et île privée',
-        description:
-            'Un séjour haut de gamme pensé pour les voyageurs recherchant l’exclusivité, le confort et l’immersion dans l’un des plus beaux havres naturels de Madagascar.',
-        highlights: [
-            'Hébergement premium au cœur de la baie',
-            'Activités nautiques et safaris privés',
-            'Mobilité optimisée avec vols domestiques et transferts premium',
-        ],
-        itinerary: [
-            'Arrivée à Antananarivo puis vol vers le nord-ouest',
-            'Séjour à Anjajavy avec excursions privées et moments de détente',
-            'Retour progressif vers Tana avec services premium',
-        ],
-        accent: 'from-emerald-600 to-teal-700',
-    },
-    {
-        id: 'pack-miavana',
-        title: 'PACK MIAVANA',
-        price: 'Sur devis',
-        duration: '6 à 9 jours',
-        group: '2 à 8 personnes',
-        season: 'Toute l’année',
-        theme: 'Luxe',
-        section: 'section-ii',
-        image: '/images/landscape-poster.jpg',
-        subtitle: 'Luxe côtier, privatisé et confort absolu',
-        description:
-            'Une expérience raffinée entre plages préservées, hébergements élégants et services sur mesure pour un séjour reposant et exclusif.',
-        highlights: [
-            'Plages préservées et paysages maritimes',
-            'Hébergements boutique et villas privées',
-            'Transport premium et organisation fluide',
-        ],
-        itinerary: [
-            'Arrivée à Nosy Be ou à Sainte-Marie selon l’itinéraire',
-            'Jours de détente, excursions marines et expériences privées',
-            'Départ avec services de transfer premium',
-        ],
-        accent: 'from-sky-600 to-indigo-700',
-    },
-    {
-        id: 'pack-evenement-honeymoon',
-        title: 'PACK ÉVÉNEMENT / HONEYMOON',
-        price: 'Sur devis',
-        duration: '6 à 12 jours',
-        group: '2 à 6 personnes',
-        season: 'Toute l’année',
-        theme: 'Honeymoon',
-        section: 'section-iv',
-        image: '/images/landscape-poster.svg',
-        subtitle: 'Moments spéciaux, intimité et romance',
-        description:
-            'Des séjours conçus pour célébrer un mariage, un anniversaire ou une étape de vie avec une touche de discrétion, de beauté et d’exclusivité.',
-        highlights: [
-            'Séjours romantiques et privatisés',
-            'Hébergement haut de gamme avec vues exceptionnelles',
-            'Organisation sur mesure pour chaque moment de vie',
-        ],
-        itinerary: [
-            'Préparation sur mesure du programme',
-            'Séjour premium dans des destinations symboliques',
-            'Moments spéciaux personnalisés avec assistance dédiée',
-        ],
-        accent: 'from-violet-600 to-fuchsia-700',
-    },
-    {
-        id: 'pack-safari-silence',
-        title: 'PACK SAFARI SILENCE',
-        price: 'À partir de 7 900 €',
-        duration: '11 jours',
-        group: '2 à 6 personnes',
-        season: 'Juil-Nov',
-        theme: 'Photographie',
-        section: 'section-i',
-        image: '/images/landscape-poster.jpg',
-        subtitle: 'Un parcours fictif pour découvrir les espaces sauvages au plus près',
-        description:
-            'Un séjour imaginaire dédié à la contemplation, à la lumière du matin et à la recherche de moments rares.',
-        highlights: [
-            'Safaris privés',
-            'Sessions au lever de soleil',
-            'Hébergements discrets',
-        ],
-        itinerary: [
-            'J1-3 — Arrivée et premières sessions',
-            'J4-7 — Safaris et observations',
-            'J8-11 — Retour progressif',
-        ],
-        accent: 'from-amber-500 to-orange-600',
-    },
-    {
-        id: 'pack-island-retreat',
-        title: 'PACK ISLAND RETREAT',
-        price: 'À partir de 10 200 €',
-        duration: '9 jours',
-        group: '2 à 4 personnes',
-        season: 'Toute l’année',
-        theme: 'Luxe',
-        section: 'section-ii',
-        image: '/images/landscape-poster.svg',
-        subtitle: 'Une escapade fictive au calme entre îles, plages et services premium',
-        description:
-            'Un itinéraire imaginaire où chaque détail est pensé pour le confort, la discrétion et la beauté.',
-        highlights: [
-            'Villas privées',
-            'Spa à bord',
-            'Cuisine raffinée',
-        ],
-        itinerary: [
-            'J1-3 — Installation sur l’île',
-            'J4-6 — Excursions privées',
-            'J7-9 — Détente finale',
-        ],
-        accent: 'from-emerald-600 to-teal-700',
-    },
-    {
-        id: 'pack-desert-dream',
-        title: 'PACK DESERT DREAM',
-        price: 'À partir de 5 900 €',
-        duration: '8 jours',
-        group: '4 à 8 personnes',
-        season: 'Avr-Oct',
-        theme: 'Aventure',
-        section: 'section-iii',
-        image: '/images/landscape-poster.jpg',
-        subtitle: 'Un circuit fictif pour vivre les paysages les plus singuliers et les plus spectaculaires',
-        description:
-            'Une aventure imaginaire au cœur d’un décor saisissant, entre dunes, vallées et étoiles.',
-        highlights: [
-            'Randonnées guidées',
-            'Camps premium',
-            'Observations nocturnes',
-        ],
-        itinerary: [
-            'J1-2 — Accueil et installation',
-            'J3-5 — Exploration des paysages',
-            'J6-8 — Retour et moments de partage',
-        ],
-        accent: 'from-orange-500 to-amber-600',
-    },
-    {
-        id: 'pack-moonlight-escape',
-        title: 'PACK MOONLIGHT ESCAPE',
-        price: 'Sur devis',
-        duration: '7 à 10 jours',
-        group: '2 à 6 personnes',
-        season: 'Toute l’année',
-        theme: 'Honeymoon',
-        section: 'section-iv',
-        image: '/images/landscape-poster.svg',
-        subtitle: 'Une escapade fictive romantique sous les étoiles et au rythme du calme',
-        description:
-            'Un programme imaginaire conçu pour la douceur, la beauté du cadre et la sensation d’exception.',
-        highlights: [
-            'Dîner privé',
-            'Suite romantique',
-            'Logistique fluide',
-        ],
-        itinerary: [
-            'J1-2 — Arrivée et installation',
-            'J3-6 — Expériences romantiques',
-            'J7-10 — Départ en douceur',
-        ],
-        accent: 'from-violet-600 to-fuchsia-700',
-    },
-];
+const localized = (value) => {
+    if (!value || typeof value !== 'object') {
+        return value ?? '';
+    }
+
+    return value[locale.value] ?? value.fr ?? value.en ?? '';
+};
+
+const mediaIsVideo = (pack) => pack?.mediaType === 'video';
 
 const sectionsWithPacks = computed(() =>
-    offerSections.map((section) => ({
+    props.sections.map((section) => ({
         ...section,
-        packs: packs.filter((pack) => pack.section === section.id),
+        labelText: localized(section.label),
+        titleText: localized(section.title),
+        introText: localized(section.intro),
+        packs: (section.packs || []).map((pack) => ({
+            ...pack,
+            titleText: localized(pack.title),
+            priceText: localized(pack.price),
+            durationText: localized(pack.duration),
+            groupText: localized(pack.group),
+            seasonText: localized(pack.season),
+            themeText: localized(pack.theme),
+            subtitleText: localized(pack.subtitle),
+            descriptionText: localized(pack.description),
+            highlightsList: pack.highlights?.[locale.value] ?? pack.highlights?.fr ?? [],
+            itineraryList: pack.itinerary?.[locale.value] ?? pack.itinerary?.fr ?? [],
+        })),
     }))
 );
 
-const openPackDetails = (pack) => {
-    selectedPack.value = selectedPack.value?.title === pack.title ? null : pack;
+const currentSection = computed(() =>
+    sectionsWithPacks.value.find((section) => section.id === selectedSection.value) || sectionsWithPacks.value[0]
+);
+
+watch(
+    sectionsWithPacks,
+    (sections) => {
+        if (!selectedSection.value && sections.length > 0) {
+            selectedSection.value = sections[0].id;
+        }
+    },
+    { immediate: true }
+);
+
+watch(selectedPack, (pack) => {
+    document.body.style.overflow = pack ? 'hidden' : '';
+});
+
+const playNextVideo = () => {
+    if (isTransitioning.value) return;
+
+    isTransitioning.value = true;
+    const nextIndex = (currentVideoIndex.value + 1) % videos.length;
+    nextVideoIndex.value = nextIndex;
+
+    nextTick(() => {
+        nextVideoRef.value?.play().catch(() => {});
+    });
+
+    setTimeout(() => {
+        currentVideoIndex.value = nextIndex;
+        isTransitioning.value = false;
+        nextTick(() => {
+            currentVideoRef.value?.play().catch(() => {});
+        });
+    }, 800);
 };
+
+const startPlayback = async () => {
+    await nextTick();
+    currentVideoRef.value?.play().catch(() => {});
+    nextVideoRef.value?.play().catch(() => {});
+};
+
+const openPackDetails = (pack) => {
+    selectedPack.value = pack;
+};
+
+const closePackDetails = () => {
+    selectedPack.value = null;
+};
+
+const selectSection = (sectionId) => {
+    selectedSection.value = sectionId;
+    selectedPack.value = null;
+};
+
+const handleKeydown = (event) => {
+    if (event.key === 'Escape') {
+        closePackDetails();
+    }
+};
+
+onMounted(() => {
+    startPlayback();
+    window.addEventListener('keydown', handleKeydown);
+});
+
+onUnmounted(() => {
+    document.body.style.overflow = '';
+    window.removeEventListener('keydown', handleKeydown);
+});
 </script>
 
 <template>
-    <GuestLayout>
-        <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-amber-900 py-24 text-white">
-            <div class="mx-auto max-w-6xl px-6">
-                <p class="text-sm uppercase tracking-[0.3em] text-amber-300">Luxury Journeys</p>
-                <h1 class="mt-4 text-4xl font-semibold sm:text-5xl">Creative packs & thematic journeys designed for exceptional moments</h1>
-                <p class="mt-6 max-w-3xl text-lg text-slate-200">
-                    Andemia Prestige Travel creates premium experiences around your passions, your calendar and your desire for a more meaningful journey through Madagascar.
-                </p>
+    <GuestLayout :overlay-header="true">
+        <section class="relative h-screen w-full overflow-hidden bg-brand-night">
+            <video
+                ref="currentVideoRef"
+                :key="videos[currentVideoIndex]"
+                class="hero-media absolute inset-0 h-full w-full object-cover transition-opacity duration-800"
+                :class="isTransitioning ? 'opacity-0' : 'opacity-100'"
+                :src="videos[currentVideoIndex]"
+                autoplay
+                muted
+                playsinline
+                preload="auto"
+                controlslist="nodownload noplaybackrate"
+                disablePictureInPicture
+                oncontextmenu="return false;"
+                @canplay="startPlayback"
+                @ended="playNextVideo"
+            />
+
+            <video
+                ref="nextVideoRef"
+                :key="videos[nextVideoIndex]"
+                class="hero-media absolute inset-0 h-full w-full object-cover transition-opacity duration-800"
+                :class="isTransitioning ? 'opacity-100' : 'opacity-0'"
+                :src="videos[nextVideoIndex]"
+                autoplay
+                muted
+                playsinline
+                preload="auto"
+                controlslist="nodownload noplaybackrate"
+                disablePictureInPicture
+                oncontextmenu="return false;"
+                @canplay="startPlayback"
+            />
+
+            <div class="absolute inset-0 bg-brand-night/45" />
+
+            <div class="hero-copy relative z-10 flex h-full items-center justify-center px-6 text-center text-brand-ice">
+                <div class="max-w-4xl">
+                    <p class="text-sm uppercase tracking-[0.35em] text-brand-blue">{{ copy.heroEyebrow }}</p>
+                    <h1 class="mt-5 text-4xl font-bold sm:text-6xl">
+                        {{ copy.heroTitle }}
+                    </h1>
+
+                    <p class="mt-6 text-lg text-brand-ice/90 sm:text-2xl">
+                        {{ copy.heroText }}
+                    </p>
+                </div>
             </div>
         </section>
 
         <section id="overview" class="mx-auto max-w-6xl px-6 py-16">
             <div class="mb-8">
-                <p class="text-sm uppercase tracking-[0.3em] text-amber-600">Section I — Packs créatifs & thématiques spéciaux</p>
-                <h2 class="mt-2 text-3xl font-semibold text-slate-900">Expériences exclusives conçues autour d’une passion ou d’un moment de vie</h2>
+                <p class="text-sm uppercase tracking-[0.3em] text-brand-blue">{{ copy.overviewEyebrow }}</p>
+                <h2 class="mt-2 text-3xl font-semibold text-brand-night">{{ copy.overviewTitle }}</h2>
             </div>
 
-            <div class="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-                <h3 class="text-2xl font-semibold text-slate-900">Mobilité Premium Andemia — au-delà du vol domestique</h3>
-                <p class="mt-4 text-slate-600">
-                    Vols domestiques réguliers inclus par défaut sur la majorité des circuits. Vols charter privés disponibles sur demande pour relier les destinations isolées comme Anjajavy ou Miavana sans correspondances. Transferts hélicoptère disponibles entre certaines étapes pour réduire drastiquement les temps de trajet, avec une logique premium et très pratique pour les itinéraires les plus exigeants.
-                </p>
-                <div class="mt-6 grid gap-4 md:grid-cols-3">
-                    <div class="rounded-2xl bg-slate-50 p-4">
-                        <h4 class="font-semibold text-slate-900">Vols charter privés</h4>
-                        <p class="mt-2 text-sm text-slate-600">Disponibles sur demande pour Anjajavy, Miavana et autres destinations isolées.</p>
-                    </div>
-                    <div class="rounded-2xl bg-slate-50 p-4">
-                        <h4 class="font-semibold text-slate-900">Transferts hélicoptère</h4>
-                        <p class="mt-2 text-sm text-slate-600">Proposés sur plusieurs trajets pour gagner du temps et préserver votre énergie.</p>
-                    </div>
-                    <div class="rounded-2xl bg-slate-50 p-4">
-                        <h4 class="font-semibold text-slate-900">Véhicules de luxe</h4>
-                        <p class="mt-2 text-sm text-slate-600">Toyota Land Cruiser VX, Lexus et chauffeur privé sur les longues étapes routières.</p>
+            <div class="dynamic-surface overflow-hidden rounded-lg border border-brand-blue/20 bg-white shadow-[0_24px_70px_rgb(7_19_23/0.08)]">
+                <div class="border-b border-brand-blue/10 bg-gradient-to-r from-brand-ice via-white to-brand-blue/10 px-6 py-7 sm:px-8">
+                    <p class="text-xs font-semibold uppercase tracking-[0.32em] text-brand-blue">{{ copy.overviewEyebrow }}</p>
+                    <h3 class="mt-3 text-2xl font-semibold text-brand-night sm:text-3xl">{{ copy.mobilityTitle }}</h3>
+                    <p class="mt-4 max-w-4xl text-base leading-7 text-brand-night/70">{{ copy.mobilityText }}</p>
+                </div>
+
+                <div class="grid gap-4 p-6 sm:p-8 md:grid-cols-3">
+                    <div
+                        v-for="(card, index) in copy.mobilityCards"
+                        :key="card[0]"
+                        class="dynamic-surface group relative rounded-lg border border-brand-blue/15 bg-brand-ice p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-brand-blue/45 hover:bg-white hover:shadow-xl"
+                    >
+                        <div class="mb-5 flex items-center justify-between">
+                            <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-blue text-sm font-bold text-brand-ice shadow-lg shadow-brand-blue/20">
+                                {{ String(index + 1).padStart(2, '0') }}
+                            </span>
+                            <span class="h-px flex-1 bg-brand-blue/20 ms-4 transition group-hover:bg-brand-blue/50" />
+                        </div>
+                        <h4 class="text-base font-semibold text-brand-night">{{ card[0] }}</h4>
+                        <p class="mt-3 text-sm leading-6 text-brand-night/70">{{ card[1] }}</p>
                     </div>
                 </div>
             </div>
@@ -323,138 +277,209 @@ const openPackDetails = (pack) => {
 
         <section class="mx-auto max-w-6xl px-6 py-4">
             <div class="mb-8">
-                <p class="text-sm uppercase tracking-[0.3em] text-amber-600">Our Signature Journeys</p>
-                <h2 class="mt-2 text-3xl font-semibold text-slate-900">Découvrez nos packs créatifs les plus demandés</h2>
+                <p class="text-sm uppercase tracking-[0.3em] text-brand-blue">{{ copy.signatureEyebrow }}</p>
+                <h2 class="mt-2 text-3xl font-semibold text-brand-night">{{ copy.signatureTitle }}</h2>
             </div>
 
-            <nav class="sticky top-20 z-20 mb-8 rounded-full border border-slate-200 bg-white/90 px-3 py-3 shadow-sm backdrop-blur">
-                <div class="flex flex-wrap justify-center gap-2">
-                    <a
-                        v-for="section in sectionsWithPacks"
-                        :key="section.id"
-                        :href="`#${section.id}`"
-                        class="rounded-full px-4 py-2 text-sm font-medium transition hover:bg-slate-100"
-                    >
-                        {{ section.label }}
-                    </a>
-                </div>
-            </nav>
+            <div v-if="sectionsWithPacks.length === 0" class="border border-brand-blue/20 bg-white p-8 text-center shadow-sm">
+                <h3 class="text-2xl font-semibold text-brand-night">{{ copy.emptyTitle }}</h3>
+                <p class="mt-3 text-brand-night/70">{{ copy.emptyText }}</p>
+            </div>
 
-            <div class="space-y-12">
-                <section
-                    v-for="section in sectionsWithPacks"
-                    :id="section.id"
-                    :key="section.id"
-                    class="scroll-mt-28 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
-                >
-                    <div class="mb-6">
-                        <p class="text-sm uppercase tracking-[0.3em] text-amber-600">{{ section.label }}</p>
-                        <h3 class="mt-2 text-2xl font-semibold text-slate-900">{{ section.title }}</h3>
-                        <p class="mt-3 max-w-2xl text-slate-600">{{ section.intro }}</p>
-                    </div>
-
-                    <nav v-if="section.packs.length > 1" class="mb-6 flex flex-wrap gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-3">
-                        <a
-                            v-for="pack in section.packs"
-                            :key="pack.id"
-                            :href="`#${pack.id}`"
-                            class="rounded-full px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-white hover:text-slate-900"
+            <template v-else>
+                <nav class="sticky top-20 z-20 mb-8 border border-brand-blue/20 bg-brand-ice/90 px-3 py-3 shadow-sm backdrop-blur">
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <button
+                            v-for="section in sectionsWithPacks"
+                            :key="section.id"
+                            @click="selectSection(section.id)"
+                            :class="[
+                                'px-4 py-2 text-sm font-medium transition',
+                                currentSection?.id === section.id
+                                    ? 'bg-brand-blue text-brand-ice'
+                                    : 'text-brand-night/75 hover:bg-brand-blue/10'
+                            ]"
                         >
-                            {{ pack.title }}
-                        </a>
-                    </nav>
+                            {{ section.labelText }}
+                        </button>
+                    </div>
+                </nav>
+
+                <div v-if="currentSection" class="dynamic-surface border border-brand-blue/20 bg-white p-6 shadow-sm">
+                    <div class="mb-6">
+                        <p class="text-sm uppercase tracking-[0.3em] text-brand-blue">{{ currentSection.labelText }}</p>
+                        <h3 class="mt-2 text-2xl font-semibold text-brand-night">{{ currentSection.titleText }}</h3>
+                        <p class="mt-3 max-w-2xl text-brand-night/70">{{ currentSection.introText }}</p>
+                    </div>
 
                     <div class="grid gap-8 lg:grid-cols-2">
                         <article
-                            v-for="pack in section.packs"
-                            :id="pack.id"
-                            :key="pack.title"
-                            class="group scroll-mt-28 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl"
+                            v-for="pack in currentSection.packs"
+                            :id="`pack-${pack.id}`"
+                            :key="pack.id"
+                            class="dynamic-surface group scroll-mt-28 overflow-hidden border border-brand-blue/20 bg-white shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl"
                         >
-                            <div class="overflow-hidden">
-                                <img :src="pack.image" :alt="pack.title" class="h-40 w-full object-cover transition duration-500 group-hover:scale-105" />
+                            <div v-if="pack.mediaUrl" class="overflow-hidden">
+                                <video
+                                    v-if="mediaIsVideo(pack)"
+                                    :src="pack.mediaUrl"
+                                    class="h-56 w-full object-cover"
+                                    muted
+                                    loop
+                                    playsinline
+                                />
+                                <img
+                                    v-else
+                                    :src="pack.mediaUrl"
+                                    :alt="pack.titleText"
+                                    class="h-56 w-full object-cover transition duration-500 group-hover:scale-105"
+                                />
                             </div>
                             <div class="p-6">
                                 <div class="flex items-center justify-between gap-3">
-                                    <h4 class="text-xl font-semibold text-slate-900">{{ pack.title }}</h4>
-                                    <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">
-                                        {{ pack.theme }}
+                                    <h4 class="text-xl font-semibold text-brand-night">{{ pack.titleText }}</h4>
+                                    <span v-if="pack.themeText" class="bg-brand-blue/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-brand-blue">
+                                        {{ pack.themeText }}
                                     </span>
                                 </div>
-                                <p class="mt-2 text-sm uppercase tracking-[0.2em] text-amber-600">
-                                    {{ pack.price }} • {{ pack.duration }} • {{ pack.group }}
+                                <p class="mt-2 text-sm uppercase tracking-[0.2em] text-brand-blue">
+                                    {{ [pack.priceText, pack.durationText, pack.groupText].filter(Boolean).join(' - ') }}
                                 </p>
-                                <p class="mt-2 text-sm text-slate-500">Saison : {{ pack.season }}</p>
-                                <p class="mt-4 text-slate-600">{{ pack.subtitle }}</p>
-                                <p class="mt-3 text-slate-600">{{ pack.description }}</p>
-
-                                <ul class="mt-4 space-y-2 text-sm text-slate-600">
-                                    <li v-for="highlight in pack.highlights" :key="highlight">• {{ highlight }}</li>
-                                </ul>
+                                <p v-if="pack.seasonText" class="mt-2 text-sm text-brand-night/55">{{ copy.season }} : {{ pack.seasonText }}</p>
+                                <p class="mt-4 text-brand-night/75">{{ pack.subtitleText }}</p>
+                                <p class="mt-3 line-clamp-3 text-brand-night/65">{{ pack.descriptionText }}</p>
 
                                 <button
-                                    class="mt-6 rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700"
+                                    class="mt-6 bg-brand-night px-5 py-2.5 text-sm font-medium text-brand-ice transition hover:bg-brand-blue"
                                     @click="openPackDetails(pack)"
                                 >
-                                    {{ selectedPack?.title === pack.title ? 'Masquer les détails' : 'Voir les détails du pack' }}
+                                    {{ copy.detailsOpen }}
                                 </button>
-
-                                <Transition name="details" appear>
-                                    <div v-if="selectedPack?.title === pack.title" class="mt-6 rounded-2xl bg-slate-50 p-4">
-                                        <h4 class="text-sm font-semibold uppercase tracking-[0.2em] text-slate-700">Itinéraire</h4>
-                                        <ul class="mt-3 space-y-2 text-sm text-slate-600">
-                                            <li v-for="step in pack.itinerary" :key="step">• {{ step }}</li>
-                                        </ul>
-                                    </div>
-                                </Transition>
                             </div>
                         </article>
                     </div>
-                </section>
-            </div>
+                </div>
+            </template>
         </section>
 
         <section id="booking" class="mx-auto max-w-6xl px-6 pb-20">
-            <div class="rounded-3xl bg-slate-100 p-8 md:p-12">
-                <h2 class="text-3xl font-semibold text-slate-900">Comment réserver — Andemia Prestige Travel</h2>
+            <div class="dynamic-surface bg-brand-blue/10 p-8 md:p-12">
+                <h2 class="text-3xl font-semibold text-brand-night">{{ copy.bookingTitle }}</h2>
                 <div class="mt-8 grid gap-6 md:grid-cols-2">
-                    <div>
-                        <h3 class="text-lg font-semibold text-slate-900">01. Demande initiale</h3>
-                        <p class="mt-2 text-slate-600">Envoyez vos dates, le nombre de participants et vos centres d’intérêt par e-mail ou WhatsApp. Réponse sous 24h.</p>
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-semibold text-slate-900">02. Questionnaire personnalisé</h3>
-                        <p class="mt-2 text-slate-600">Nous vous envoyons un questionnaire pour comprendre vos attentes profondes et affiner l’itinéraire.</p>
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-semibold text-slate-900">03. Cotation sur mesure</h3>
-                        <p class="mt-2 text-slate-600">Vous recevez sous 48h une cotation détaillée avec programme, hébergements, inclus/exclus et tarif final.</p>
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-semibold text-slate-900">04. Confirmation</h3>
-                        <p class="mt-2 text-slate-600">Un acompte de 30 % confirme votre réservation, avec un dossier voyageur envoyé 60 jours avant le départ.</p>
+                    <div v-for="step in copy.bookingSteps" :key="step[0]">
+                        <h3 class="text-lg font-semibold text-brand-night">{{ step[0] }}</h3>
+                        <p class="mt-2 text-brand-night/70">{{ step[1] }}</p>
                     </div>
                 </div>
             </div>
         </section>
+
+        <Teleport to="body">
+            <Transition name="modal">
+                <div
+                    v-if="selectedPack"
+                    class="fixed inset-0 z-[100] flex items-center justify-center bg-brand-night/85 p-4 backdrop-blur-sm"
+                    @click.self="closePackDetails"
+                >
+                    <article class="grid max-h-[92vh] w-full max-w-6xl overflow-hidden bg-white shadow-2xl lg:grid-cols-[1.25fr_0.75fr]">
+                        <div class="relative min-h-[320px] bg-brand-night lg:min-h-[720px]">
+                            <video
+                                v-if="mediaIsVideo(selectedPack) && selectedPack.mediaUrl"
+                                :src="selectedPack.mediaUrl"
+                                class="h-full w-full object-cover"
+                                controls
+                                autoplay
+                                muted
+                                playsinline
+                            />
+                            <img
+                                v-else-if="selectedPack.mediaUrl"
+                                :src="selectedPack.mediaUrl"
+                                :alt="selectedPack.titleText"
+                                class="h-full w-full object-cover"
+                            />
+                            <div v-else class="flex h-full items-center justify-center bg-brand-night text-brand-ice">
+                                {{ selectedPack.titleText }}
+                            </div>
+                            <div class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-night/80 to-transparent p-6 text-brand-ice lg:hidden">
+                                <h3 class="text-2xl font-semibold">{{ selectedPack.titleText }}</h3>
+                                <p class="mt-2 text-sm text-brand-ice/80">{{ selectedPack.subtitleText }}</p>
+                            </div>
+                        </div>
+
+                        <div class="modal-copy relative max-h-[calc(92vh-320px)] overflow-y-scroll p-6 sm:p-8 lg:max-h-[92vh]">
+                            <button
+                                type="button"
+                                class="absolute right-4 top-4 flex h-10 w-10 items-center justify-center bg-brand-night text-xl leading-none text-brand-ice transition hover:bg-brand-blue"
+                                :aria-label="copy.close"
+                                @click="closePackDetails"
+                            >
+                                ×
+                            </button>
+
+                            <div class="pr-12">
+                                <p v-if="selectedPack.themeText" class="text-sm uppercase tracking-[0.25em] text-brand-blue">{{ selectedPack.themeText }}</p>
+                                <h3 class="mt-3 text-3xl font-semibold text-brand-night">{{ selectedPack.titleText }}</h3>
+                                <p class="mt-3 text-sm uppercase tracking-[0.18em] text-brand-blue">
+                                    {{ [selectedPack.priceText, selectedPack.durationText, selectedPack.groupText].filter(Boolean).join(' - ') }}
+                                </p>
+                                <p v-if="selectedPack.seasonText" class="mt-2 text-sm text-brand-night/55">{{ copy.season }} : {{ selectedPack.seasonText }}</p>
+                            </div>
+
+                            <p class="mt-6 text-lg font-medium text-brand-night">{{ selectedPack.subtitleText }}</p>
+                            <p class="mt-4 leading-7 text-brand-night/70">{{ selectedPack.descriptionText }}</p>
+
+                            <div v-if="selectedPack.highlightsList.length" class="mt-8">
+                                <h4 class="text-sm font-semibold uppercase tracking-[0.2em] text-brand-night">{{ copy.highlights }}</h4>
+                                <ul class="mt-4 space-y-3 text-sm text-brand-night/70">
+                                    <li v-for="highlight in selectedPack.highlightsList" :key="highlight" class="border-l-2 border-brand-blue pl-4">
+                                        {{ highlight }}
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div v-if="selectedPack.itineraryList.length" class="mt-8">
+                                <h4 class="text-sm font-semibold uppercase tracking-[0.2em] text-brand-night">{{ copy.itinerary }}</h4>
+                                <ol class="mt-4 space-y-3 text-sm text-brand-night/70">
+                                    <li v-for="step in selectedPack.itineraryList" :key="step" class="border-l-2 border-brand-blue/25 pl-4">
+                                        {{ step }}
+                                    </li>
+                                </ol>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </Transition>
+        </Teleport>
     </GuestLayout>
 </template>
 
 <style scoped>
-.details-enter-active,
-.details-leave-active {
-    transition: all 0.25s ease;
+.modal-enter-active,
+.modal-leave-active {
+    transition: opacity 0.2s ease;
 }
 
-.details-enter-from,
-.details-leave-to {
+.modal-enter-from,
+.modal-leave-to {
     opacity: 0;
-    transform: translateY(-8px);
 }
 
-.details-enter-to,
-.details-leave-from {
-    opacity: 1;
-    transform: translateY(0);
+.modal-copy {
+    scrollbar-color: rgb(var(--brand-blue)) rgb(var(--brand-ice));
+    scrollbar-width: thin;
+}
+
+.modal-copy::-webkit-scrollbar {
+    width: 10px;
+}
+
+.modal-copy::-webkit-scrollbar-track {
+    background: rgb(var(--brand-ice));
+}
+
+.modal-copy::-webkit-scrollbar-thumb {
+    background: rgb(var(--brand-blue));
+    border: 2px solid rgb(var(--brand-ice));
 }
 </style>

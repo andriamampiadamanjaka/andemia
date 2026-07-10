@@ -4,6 +4,7 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import { choose } from '@/i18n';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
 const form = useForm({
@@ -11,6 +12,25 @@ const form = useForm({
     email: '',
     password: '',
     password_confirmation: '',
+});
+
+const copy = choose({
+    fr: {
+        title: 'Inscription',
+        name: 'Nom',
+        password: 'Mot de passe',
+        confirmPassword: 'Confirmer le mot de passe',
+        already: 'Deja inscrit ?',
+        submit: 'S inscrire',
+    },
+    en: {
+        title: 'Register',
+        name: 'Name',
+        password: 'Password',
+        confirmPassword: 'Confirm Password',
+        already: 'Already registered?',
+        submit: 'Register',
+    },
 });
 
 const submit = () => {
@@ -22,11 +42,11 @@ const submit = () => {
 
 <template>
     <GuestLayout>
-        <Head title="Register" />
+        <Head :title="copy.title" />
 
         <form @submit.prevent="submit">
             <div>
-                <InputLabel for="name" value="Name" />
+                <InputLabel for="name" :value="copy.name" />
 
                 <TextInput
                     id="name"
@@ -57,7 +77,7 @@ const submit = () => {
             </div>
 
             <div class="mt-4">
-                <InputLabel for="password" value="Password" />
+                <InputLabel for="password" :value="copy.password" />
 
                 <TextInput
                     id="password"
@@ -74,7 +94,7 @@ const submit = () => {
             <div class="mt-4">
                 <InputLabel
                     for="password_confirmation"
-                    value="Confirm Password"
+                    :value="copy.confirmPassword"
                 />
 
                 <TextInput
@@ -97,7 +117,7 @@ const submit = () => {
                     :href="route('login')"
                     class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                 >
-                    Already registered?
+                    {{ copy.already }}
                 </Link>
 
                 <PrimaryButton
@@ -105,7 +125,7 @@ const submit = () => {
                     :class="{ 'opacity-25': form.processing }"
                     :disabled="form.processing"
                 >
-                    Register
+                    {{ copy.submit }}
                 </PrimaryButton>
             </div>
         </form>

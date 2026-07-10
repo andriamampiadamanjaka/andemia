@@ -12,6 +12,13 @@ export default {
 
     theme: {
         extend: {
+            colors: {
+                brand: {
+                    blue: '#3894B2',
+                    night: '#071317',
+                    ice: '#F5FEFF',
+                },
+            },
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },

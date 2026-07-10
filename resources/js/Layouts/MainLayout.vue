@@ -1,5 +1,15 @@
 <script setup>
 import Navigation from '@/Components/Navigation.vue';
+import { choose } from '@/i18n';
+
+const copy = choose({
+  fr: {
+    footer: 'Tous droits reserves.',
+  },
+  en: {
+    footer: 'All rights reserved.',
+  },
+});
 </script>
 
 <template>
@@ -12,9 +22,9 @@ import Navigation from '@/Components/Navigation.vue';
       </div>
     </main>
 
-    <footer class="bg-white border-t">
-      <div class="max-w-7xl mx-auto px-4 py-6 text-center text-sm text-gray-500">
-        © {{ new Date().getFullYear() }} Andemia. Tous droits réservés.
+    <footer class="border-t bg-white">
+      <div class="mx-auto max-w-7xl px-4 py-6 text-center text-sm text-gray-500">
+        © {{ new Date().getFullYear() }} Andemia. {{ copy.footer }}
       </div>
     </footer>
   </div>

@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\PartnerLogo;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -34,6 +36,13 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'partnerLogos' => fn () => Schema::hasTable('partner_logos')
+                ? PartnerLogo::query()
+                    ->where('is_active', true)
+                    ->orderBy('sort_order')
+                    ->orderBy('id')
+                    ->get(['id', 'name', 'website_url', 'logo_path'])
+                : [],
         ];
     }
 }

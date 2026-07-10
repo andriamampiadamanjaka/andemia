@@ -5,9 +5,38 @@ import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import NavLink from '@/Components/NavLink.vue';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
+import { choose } from '@/i18n';
 import { Link } from '@inertiajs/vue3';
 
 const showingNavigationDropdown = ref(false);
+const copy = choose({
+    fr: {
+        dashboard: 'Tableau de bord',
+        luxury: 'Luxury Journeys',
+        destination: 'Destination',
+        classic: 'Classic Madagascar',
+        blog: 'Blog',
+        messages: 'Messages',
+        prospection: 'Prospection',
+        partners: 'Partenaires',
+        pages: 'Pages',
+        profile: 'Profil',
+        logout: 'Se deconnecter',
+    },
+    en: {
+        dashboard: 'Dashboard',
+        luxury: 'Luxury Journeys',
+        destination: 'Destination',
+        classic: 'Classic Madagascar',
+        blog: 'Blog',
+        messages: 'Messages',
+        prospection: 'Prospection',
+        partners: 'Partners',
+        pages: 'Pages',
+        profile: 'Profile',
+        logout: 'Log Out',
+    },
+});
 </script>
 
 <template>
@@ -22,7 +51,7 @@ const showingNavigationDropdown = ref(false);
                         <div class="flex">
                             <!-- Logo -->
                             <div class="flex shrink-0 items-center">
-                                <Link :href="route('dashboard')">
+                                <Link :href="route('admin.dashboard')">
                                     <ApplicationLogo
                                         class="block h-9 w-auto fill-current text-gray-800"
                                     />
@@ -34,10 +63,58 @@ const showingNavigationDropdown = ref(false);
                                 class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex"
                             >
                                 <NavLink
-                                    :href="route('dashboard')"
-                                    :active="route().current('dashboard')"
+                                    :href="route('admin.dashboard')"
+                                    :active="route().current('admin.dashboard')"
                                 >
-                                    Dashboard
+                                    {{ copy.dashboard }}
+                                </NavLink>
+                                <NavLink
+                                    :href="route('admin.luxury-journeys.index')"
+                                    :active="route().current('admin.luxury-journeys.*')"
+                                >
+                                    {{ copy.luxury }}
+                                </NavLink>
+                                <NavLink
+                                    :href="route('admin.travel-showcase.index', 'destination')"
+                                    :active="route().current('admin.travel-showcase.*') && route().params.page === 'destination'"
+                                >
+                                    {{ copy.destination }}
+                                </NavLink>
+                                <NavLink
+                                    :href="route('admin.travel-showcase.index', 'classic-madagascar')"
+                                    :active="route().current('admin.travel-showcase.*') && route().params.page === 'classic-madagascar'"
+                                >
+                                    {{ copy.classic }}
+                                </NavLink>
+                                <NavLink
+                                    :href="route('admin.blog.index')"
+                                    :active="route().current('admin.blog.*')"
+                                >
+                                    {{ copy.blog }}
+                                </NavLink>
+                                <NavLink
+                                    :href="route('admin.messages.index')"
+                                    :active="route().current('admin.messages.*')"
+                                >
+                                    {{ copy.messages }}
+                                </NavLink>
+                                <NavLink
+                                    :href="route('admin.prospections.index')"
+                                    :active="route().current('admin.prospections.*')"
+                                >
+                                    {{ copy.prospection }}
+                                </NavLink>
+                                <NavLink
+                                    :href="route('admin.partners.index')"
+                                    :active="route().current('admin.partners.*')"
+                                >
+                                    {{ copy.partners }}
+                                </NavLink>
+                                <NavLink
+                                    :href="route('admin.pages.index')"
+                                    :active="route().current('admin.pages.*')"
+                                >
+                                    {{ copy.pages }}
                                 </NavLink>
                             </div>
                         </div>
@@ -74,14 +151,14 @@ const showingNavigationDropdown = ref(false);
                                         <DropdownLink
                                             :href="route('profile.edit')"
                                         >
-                                            Profile
+                                            {{ copy.profile }}
                                         </DropdownLink>
                                         <DropdownLink
                                             :href="route('logout')"
                                             method="post"
                                             as="button"
                                         >
-                                            Log Out
+                                            {{ copy.logout }}
                                         </DropdownLink>
                                     </template>
                                 </Dropdown>
@@ -132,19 +209,65 @@ const showingNavigationDropdown = ref(false);
                 </div>
 
                 <!-- Responsive Navigation Menu -->
+                <Transition name="menu-drop">
                 <div
-                    :class="{
-                        block: showingNavigationDropdown,
-                        hidden: !showingNavigationDropdown,
-                    }"
+                    v-if="showingNavigationDropdown"
                     class="sm:hidden"
                 >
                     <div class="space-y-1 pb-3 pt-2">
                         <ResponsiveNavLink
-                            :href="route('dashboard')"
-                            :active="route().current('dashboard')"
+                            :href="route('admin.dashboard')"
+                            :active="route().current('admin.dashboard')"
                         >
-                            Dashboard
+                            {{ copy.dashboard }}
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            :href="route('admin.luxury-journeys.index')"
+                            :active="route().current('admin.luxury-journeys.*')"
+                        >
+                            {{ copy.luxury }}
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            :href="route('admin.travel-showcase.index', 'destination')"
+                            :active="route().current('admin.travel-showcase.*') && route().params.page === 'destination'"
+                        >
+                            {{ copy.destination }}
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            :href="route('admin.travel-showcase.index', 'classic-madagascar')"
+                            :active="route().current('admin.travel-showcase.*') && route().params.page === 'classic-madagascar'"
+                        >
+                            {{ copy.classic }}
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            :href="route('admin.blog.index')"
+                            :active="route().current('admin.blog.*')"
+                        >
+                            {{ copy.blog }}
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            :href="route('admin.messages.index')"
+                            :active="route().current('admin.messages.*')"
+                        >
+                            {{ copy.messages }}
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            :href="route('admin.prospections.index')"
+                            :active="route().current('admin.prospections.*')"
+                        >
+                            {{ copy.prospection }}
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            :href="route('admin.partners.index')"
+                            :active="route().current('admin.partners.*')"
+                        >
+                            {{ copy.partners }}
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            :href="route('admin.pages.index')"
+                            :active="route().current('admin.pages.*')"
+                        >
+                            {{ copy.pages }}
                         </ResponsiveNavLink>
                     </div>
 
@@ -165,18 +288,19 @@ const showingNavigationDropdown = ref(false);
 
                         <div class="mt-3 space-y-1">
                             <ResponsiveNavLink :href="route('profile.edit')">
-                                Profile
+                                {{ copy.profile }}
                             </ResponsiveNavLink>
                             <ResponsiveNavLink
                                 :href="route('logout')"
                                 method="post"
                                 as="button"
                             >
-                                Log Out
+                                {{ copy.logout }}
                             </ResponsiveNavLink>
                         </div>
                     </div>
                 </div>
+                </Transition>
             </nav>
 
             <!-- Page Heading -->
@@ -190,7 +314,7 @@ const showingNavigationDropdown = ref(false);
             </header>
 
             <!-- Page Content -->
-            <main>
+            <main class="page-flow">
                 <slot />
             </main>
         </div>

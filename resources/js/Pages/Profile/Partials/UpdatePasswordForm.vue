@@ -3,6 +3,7 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import { choose } from '@/i18n';
 import { useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
@@ -13,6 +14,27 @@ const form = useForm({
     current_password: '',
     password: '',
     password_confirmation: '',
+});
+
+const copy = choose({
+    fr: {
+        title: 'Mettre a jour le mot de passe',
+        intro: 'Assurez-vous que votre compte utilise un mot de passe long et aleatoire pour rester securise.',
+        current: 'Mot de passe actuel',
+        next: 'Nouveau mot de passe',
+        confirm: 'Confirmer le mot de passe',
+        save: 'Enregistrer',
+        saved: 'Enregistre.',
+    },
+    en: {
+        title: 'Update Password',
+        intro: 'Ensure your account is using a long, random password to stay secure.',
+        current: 'Current Password',
+        next: 'New Password',
+        confirm: 'Confirm Password',
+        save: 'Save',
+        saved: 'Saved.',
+    },
 });
 
 const updatePassword = () => {
@@ -37,18 +59,17 @@ const updatePassword = () => {
     <section>
         <header>
             <h2 class="text-lg font-medium text-gray-900">
-                Update Password
+                {{ copy.title }}
             </h2>
 
             <p class="mt-1 text-sm text-gray-600">
-                Ensure your account is using a long, random password to stay
-                secure.
+                {{ copy.intro }}
             </p>
         </header>
 
         <form @submit.prevent="updatePassword" class="mt-6 space-y-6">
             <div>
-                <InputLabel for="current_password" value="Current Password" />
+                <InputLabel for="current_password" :value="copy.current" />
 
                 <TextInput
                     id="current_password"
@@ -66,7 +87,7 @@ const updatePassword = () => {
             </div>
 
             <div>
-                <InputLabel for="password" value="New Password" />
+                <InputLabel for="password" :value="copy.next" />
 
                 <TextInput
                     id="password"
@@ -83,7 +104,7 @@ const updatePassword = () => {
             <div>
                 <InputLabel
                     for="password_confirmation"
-                    value="Confirm Password"
+                    :value="copy.confirm"
                 />
 
                 <TextInput
@@ -101,7 +122,7 @@ const updatePassword = () => {
             </div>
 
             <div class="flex items-center gap-4">
-                <PrimaryButton :disabled="form.processing">Save</PrimaryButton>
+                <PrimaryButton :disabled="form.processing">{{ copy.save }}</PrimaryButton>
 
                 <Transition
                     enter-active-class="transition ease-in-out"
@@ -113,7 +134,7 @@ const updatePassword = () => {
                         v-if="form.recentlySuccessful"
                         class="text-sm text-gray-600"
                     >
-                        Saved.
+                        {{ copy.saved }}
                     </p>
                 </Transition>
             </div>

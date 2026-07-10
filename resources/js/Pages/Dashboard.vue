@@ -1,17 +1,29 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import { choose } from '@/i18n';
 import { Head } from '@inertiajs/vue3';
+
+const copy = choose({
+    fr: {
+        title: 'Tableau de bord',
+        loggedIn: 'Vous etes connecte !',
+    },
+    en: {
+        title: 'Dashboard',
+        loggedIn: "You're logged in!",
+    },
+});
 </script>
 
 <template>
-    <Head title="Dashboard" />
+    <Head :title="copy.title" />
 
     <AuthenticatedLayout>
         <template #header>
             <h2
                 class="text-xl font-semibold leading-tight text-gray-800"
             >
-                Dashboard
+                {{ copy.title }}
             </h2>
         </template>
 
@@ -21,7 +33,7 @@ import { Head } from '@inertiajs/vue3';
                     class="overflow-hidden bg-white shadow-sm sm:rounded-lg"
                 >
                     <div class="p-6 text-gray-900">
-                        You're logged in!
+                        {{ copy.loggedIn }}
                     </div>
                 </div>
             </div>

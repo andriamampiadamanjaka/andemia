@@ -4,10 +4,26 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import { choose } from '@/i18n';
 import { Head, useForm } from '@inertiajs/vue3';
 
 const form = useForm({
     password: '',
+});
+
+const copy = choose({
+    fr: {
+        title: 'Confirmer le mot de passe',
+        intro: 'Cette zone est securisee. Veuillez confirmer votre mot de passe avant de continuer.',
+        password: 'Mot de passe',
+        submit: 'Confirmer',
+    },
+    en: {
+        title: 'Confirm Password',
+        intro: 'This is a secure area of the application. Please confirm your password before continuing.',
+        password: 'Password',
+        submit: 'Confirm',
+    },
 });
 
 const submit = () => {
@@ -19,16 +35,15 @@ const submit = () => {
 
 <template>
     <GuestLayout>
-        <Head title="Confirm Password" />
+        <Head :title="copy.title" />
 
         <div class="mb-4 text-sm text-gray-600">
-            This is a secure area of the application. Please confirm your
-            password before continuing.
+            {{ copy.intro }}
         </div>
 
         <form @submit.prevent="submit">
             <div>
-                <InputLabel for="password" value="Password" />
+                <InputLabel for="password" :value="copy.password" />
                 <TextInput
                     id="password"
                     type="password"
@@ -47,7 +62,7 @@ const submit = () => {
                     :class="{ 'opacity-25': form.processing }"
                     :disabled="form.processing"
                 >
-                    Confirm
+                    {{ copy.submit }}
                 </PrimaryButton>
             </div>
         </form>
