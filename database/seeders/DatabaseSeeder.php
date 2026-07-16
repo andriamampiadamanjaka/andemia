@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $this->call([
+            AdminUserSeeder::class,
             LuxuryJourneySeeder::class,
             BlogPostSeeder::class,
             PageContentSeeder::class,

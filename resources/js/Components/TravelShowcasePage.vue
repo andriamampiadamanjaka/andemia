@@ -1,10 +1,8 @@
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import { locale } from '@/i18n';
-import video0 from '../../video/video0.mp4';
-import video1 from '../../video/video1.mp4';
-import video2 from '../../video/video2.mp4';
+import slides from '../../image/carrousel-images';
 
 const props = defineProps({
     page: {
@@ -15,14 +13,14 @@ const props = defineProps({
         type: Object,
         required: true,
     },
+    showMaps: {
+        type: Boolean,
+        default: false,
+    },
 });
 
-const videos = [video0, video1, video2];
-const currentVideoIndex = ref(0);
-const nextVideoIndex = ref(1);
-const currentVideoRef = ref(null);
-const nextVideoRef = ref(null);
-const isTransitioning = ref(false);
+const currentSlideIndex = ref(0);
+let carouselInterval = null;
 const selectedPack = ref(null);
 const selectedSection = ref(null);
 
@@ -34,8 +32,19 @@ const localized = (value) => {
     return value[locale.value] ?? value.fr ?? value.en ?? '';
 };
 
+const buildGoogleMapsUrl = (query) => {
+    const normalizedQuery = (query || '').trim();
+
+    if (!normalizedQuery) {
+        return '';
+    }
+
+    return `https://www.google.com/maps?q=${encodeURIComponent(normalizedQuery)}&output=embed`;
+};
+
 const pageTitle = computed(() => localized(props.page?.title) || props.content.heroTitle);
 const pageText = computed(() => localized(props.page?.text) || props.content.heroText);
+const mainMapUrl = computed(() => buildGoogleMapsUrl(props.content?.mainMapQuery || 'Madagascar'));
 
 const sectionsWithPacks = computed(() =>
     props.content.sections.map((section) => ({
@@ -44,6 +53,7 @@ const sectionsWithPacks = computed(() =>
             ...pack,
             mediaUrl: pack.mediaUrl || props.page?.imageUrl || null,
             mediaType: pack.mediaType || 'image',
+            mapUrl: buildGoogleMapsUrl(pack.location || ''),
         })),
     }))
 );
@@ -53,6 +63,7 @@ const currentSection = computed(() =>
 );
 
 const mediaIsVideo = (pack) => pack?.mediaType === 'video';
+const mapMarkers = computed(() => props.content?.mapMarkers || []);
 
 watch(
     sectionsWithPacks,
@@ -68,30 +79,11 @@ watch(selectedPack, (pack) => {
     document.body.style.overflow = pack ? 'hidden' : '';
 });
 
-const playNextVideo = () => {
-    if (isTransitioning.value) return;
-
-    isTransitioning.value = true;
-    const nextIndex = (currentVideoIndex.value + 1) % videos.length;
-    nextVideoIndex.value = nextIndex;
-
-    nextTick(() => {
-        nextVideoRef.value?.play().catch(() => {});
-    });
-
-    setTimeout(() => {
-        currentVideoIndex.value = nextIndex;
-        isTransitioning.value = false;
-        nextTick(() => {
-            currentVideoRef.value?.play().catch(() => {});
-        });
-    }, 800);
-};
-
-const startPlayback = async () => {
-    await nextTick();
-    currentVideoRef.value?.play().catch(() => {});
-    nextVideoRef.value?.play().catch(() => {});
+const startCarousel = () => {
+    clearInterval(carouselInterval);
+    carouselInterval = setInterval(() => {
+        currentSlideIndex.value = (currentSlideIndex.value + 1) % slides.length;
+    }, 5000);
 };
 
 const openPackDetails = (pack) => {
@@ -107,6 +99,21 @@ const selectSection = (sectionId) => {
     selectedPack.value = null;
 };
 
+const focusMarker = (marker) => {
+    const section = sectionsWithPacks.value.find((item) => item.id === marker.sectionId);
+
+    if (!section) {
+        return;
+    }
+
+    selectSection(section.id);
+
+    const pack = section.packs.find((item) => item.id === marker.packId);
+    if (pack) {
+        openPackDetails(pack);
+    }
+};
+
 const handleKeydown = (event) => {
     if (event.key === 'Escape') {
         closePackDetails();
@@ -114,11 +121,12 @@ const handleKeydown = (event) => {
 };
 
 onMounted(() => {
-    startPlayback();
+    startCarousel();
     window.addEventListener('keydown', handleKeydown);
 });
 
 onUnmounted(() => {
+    clearInterval(carouselInterval);
     document.body.style.overflow = '';
     window.removeEventListener('keydown', handleKeydown);
 });
@@ -127,38 +135,14 @@ onUnmounted(() => {
 <template>
     <GuestLayout :overlay-header="true">
         <section class="relative h-screen w-full overflow-hidden bg-brand-night">
-            <video
-                ref="currentVideoRef"
-                :key="videos[currentVideoIndex]"
-                class="hero-media absolute inset-0 h-full w-full object-cover transition-opacity duration-800"
-                :class="isTransitioning ? 'opacity-0' : 'opacity-100'"
-                :src="videos[currentVideoIndex]"
-                autoplay
-                muted
-                playsinline
-                preload="auto"
-                controlslist="nodownload noplaybackrate"
-                disablePictureInPicture
-                oncontextmenu="return false;"
-                @canplay="startPlayback"
-                @ended="playNextVideo"
-            />
-
-            <video
-                ref="nextVideoRef"
-                :key="videos[nextVideoIndex]"
-                class="hero-media absolute inset-0 h-full w-full object-cover transition-opacity duration-800"
-                :class="isTransitioning ? 'opacity-100' : 'opacity-0'"
-                :src="videos[nextVideoIndex]"
-                autoplay
-                muted
-                playsinline
-                preload="auto"
-                controlslist="nodownload noplaybackrate"
-                disablePictureInPicture
-                oncontextmenu="return false;"
-                @canplay="startPlayback"
-            />
+            <div class="absolute inset-0">
+                <img
+                    :key="slides[currentSlideIndex]"
+                    :src="slides[currentSlideIndex]"
+                    class="h-full w-full object-cover transition-opacity duration-1000"
+                    alt="Andemia landscape"
+                />
+            </div>
 
             <div class="absolute inset-0 bg-brand-night/45" />
 
@@ -198,6 +182,58 @@ onUnmounted(() => {
                         </div>
                         <h4 class="text-base font-semibold text-brand-night">{{ card[0] }}</h4>
                         <p class="mt-3 text-sm leading-6 text-brand-night/70">{{ card[1] }}</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section v-if="showMaps && mapMarkers.length" class="mx-auto max-w-6xl px-6 py-4">
+            <div class="dynamic-surface overflow-hidden rounded-2xl border border-brand-blue/20 bg-white shadow-[0_24px_70px_rgb(7_19_23/0.08)]">
+                <div class="border-b border-brand-blue/10 bg-gradient-to-r from-brand-ice via-white to-brand-blue/10 px-6 py-6 sm:px-8">
+                    <div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+                        <div>
+                            <p class="text-sm uppercase tracking-[0.3em] text-brand-blue">{{ content.mapTitle }}</p>
+                            <h3 class="mt-2 text-2xl font-semibold text-brand-night">{{ content.mapSubtitle }}</h3>
+                            <p class="mt-3 max-w-2xl text-brand-night/70">{{ content.mapDescription }}</p>
+                        </div>
+                        <div class="rounded-full bg-brand-blue/10 px-4 py-2 text-sm font-medium text-brand-blue">
+                            {{ mapMarkers.length }} {{ content.mapLabel }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid gap-8 p-6 lg:grid-cols-[1.1fr_0.9fr] lg:p-8">
+                    <div class="overflow-hidden rounded-2xl border border-brand-blue/10 bg-brand-ice shadow-inner">
+                        <iframe
+                            v-if="mainMapUrl"
+                            :src="mainMapUrl"
+                            class="h-[430px] w-full"
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"
+                            allowfullscreen
+                            title="Google Maps Madagascar"
+                        />
+                        <div v-else class="flex h-[430px] items-center justify-center text-brand-night/70">
+                            {{ content.mapSubtitle }}
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <button
+                            v-for="marker in mapMarkers"
+                            :key="marker.id"
+                            type="button"
+                            class="flex w-full items-start justify-between rounded-xl border border-brand-blue/15 bg-brand-ice/70 p-4 text-left transition hover:border-brand-blue/40 hover:bg-white"
+                            @click="focusMarker(marker)"
+                        >
+                            <div>
+                                <p class="text-sm font-semibold text-brand-night">{{ marker.label }}</p>
+                                <p class="mt-1 text-sm text-brand-night/70">{{ marker.description }}</p>
+                            </div>
+                            <span class="rounded-full bg-brand-blue/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-brand-blue">
+                                {{ marker.tag }}
+                            </span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -271,12 +307,23 @@ onUnmounted(() => {
                             <p class="mt-4 text-brand-night/75">{{ pack.subtitle }}</p>
                             <p class="mt-3 line-clamp-3 text-brand-night/65">{{ pack.description }}</p>
 
-                            <button
-                                class="mt-6 bg-brand-night px-5 py-2.5 text-sm font-medium text-brand-ice transition hover:bg-brand-blue"
-                                @click="openPackDetails(pack)"
-                            >
-                                {{ content.detailsOpen }}
-                            </button>
+                            <div class="mt-6 flex flex-wrap items-center gap-3">
+                                <a
+                                    v-if="showMaps && pack.mapUrl"
+                                    :href="pack.mapUrl.replace('&output=embed', '')"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="inline-flex items-center rounded-full border border-brand-blue/20 bg-brand-blue/10 px-3 py-2 text-sm font-medium text-brand-blue transition hover:bg-brand-blue hover:text-brand-ice"
+                                >
+                                    {{ content.openInGoogleMaps }}
+                                </a>
+                                <button
+                                    class="bg-brand-night px-5 py-2.5 text-sm font-medium text-brand-ice transition hover:bg-brand-blue"
+                                    @click="openPackDetails(pack)"
+                                >
+                                    {{ content.detailsOpen }}
+                                </button>
+                            </div>
                         </div>
                     </article>
                 </div>
@@ -349,6 +396,34 @@ onUnmounted(() => {
 
                             <p class="mt-6 text-lg font-medium text-brand-night">{{ selectedPack.subtitle }}</p>
                             <p class="mt-4 leading-7 text-brand-night/70">{{ selectedPack.description }}</p>
+
+                            <div v-if="showMaps && selectedPack.location" class="mt-8 rounded-xl border border-brand-blue/15 bg-brand-ice/70 p-4">
+                                <div class="flex flex-wrap items-center justify-between gap-3">
+                                    <div>
+                                        <p class="text-sm font-semibold uppercase tracking-[0.2em] text-brand-blue">{{ content.locationLabel }}</p>
+                                        <p class="mt-1 text-sm text-brand-night/70">{{ selectedPack.location }}</p>
+                                    </div>
+                                    <a
+                                        v-if="showMaps && selectedPack.mapUrl"
+                                        :href="selectedPack.mapUrl.replace('&output=embed', '')"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="inline-flex items-center rounded-full bg-brand-blue px-4 py-2 text-sm font-medium text-brand-ice transition hover:bg-brand-night"
+                                    >
+                                        {{ content.openInGoogleMaps }}
+                                    </a>
+                                </div>
+                                <div v-if="showMaps && selectedPack.mapUrl" class="mt-4 overflow-hidden rounded-xl border border-brand-blue/10">
+                                    <iframe
+                                        :src="selectedPack.mapUrl"
+                                        class="h-64 w-full"
+                                        loading="lazy"
+                                        referrerpolicy="no-referrer-when-downgrade"
+                                        allowfullscreen
+                                        :title="selectedPack.title"
+                                    />
+                                </div>
+                            </div>
 
                             <div v-if="selectedPack.highlights.length" class="mt-8">
                                 <h4 class="text-sm font-semibold uppercase tracking-[0.2em] text-brand-night">{{ content.highlights }}</h4>

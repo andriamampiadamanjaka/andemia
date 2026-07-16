@@ -1,10 +1,8 @@
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import { choose, locale } from '@/i18n';
-import video0 from '../../video/video0.mp4';
-import video1 from '../../video/video1.mp4';
-import video2 from '../../video/video2.mp4';
+import slides from '../../image/carrousel-images';
 
 const props = defineProps({
     sections: {
@@ -13,12 +11,8 @@ const props = defineProps({
     },
 });
 
-const videos = [video0, video1, video2];
-const currentVideoIndex = ref(0);
-const nextVideoIndex = ref(1);
-const currentVideoRef = ref(null);
-const nextVideoRef = ref(null);
-const isTransitioning = ref(false);
+const currentSlideIndex = ref(0);
+let carouselInterval = null;
 const selectedPack = ref(null);
 const selectedSection = ref(null);
 
@@ -135,30 +129,11 @@ watch(selectedPack, (pack) => {
     document.body.style.overflow = pack ? 'hidden' : '';
 });
 
-const playNextVideo = () => {
-    if (isTransitioning.value) return;
-
-    isTransitioning.value = true;
-    const nextIndex = (currentVideoIndex.value + 1) % videos.length;
-    nextVideoIndex.value = nextIndex;
-
-    nextTick(() => {
-        nextVideoRef.value?.play().catch(() => {});
-    });
-
-    setTimeout(() => {
-        currentVideoIndex.value = nextIndex;
-        isTransitioning.value = false;
-        nextTick(() => {
-            currentVideoRef.value?.play().catch(() => {});
-        });
-    }, 800);
-};
-
-const startPlayback = async () => {
-    await nextTick();
-    currentVideoRef.value?.play().catch(() => {});
-    nextVideoRef.value?.play().catch(() => {});
+const startCarousel = () => {
+    clearInterval(carouselInterval);
+    carouselInterval = setInterval(() => {
+        currentSlideIndex.value = (currentSlideIndex.value + 1) % slides.length;
+    }, 5000);
 };
 
 const openPackDetails = (pack) => {
@@ -181,11 +156,12 @@ const handleKeydown = (event) => {
 };
 
 onMounted(() => {
-    startPlayback();
+    startCarousel();
     window.addEventListener('keydown', handleKeydown);
 });
 
 onUnmounted(() => {
+    clearInterval(carouselInterval);
     document.body.style.overflow = '';
     window.removeEventListener('keydown', handleKeydown);
 });
@@ -194,38 +170,14 @@ onUnmounted(() => {
 <template>
     <GuestLayout :overlay-header="true">
         <section class="relative h-screen w-full overflow-hidden bg-brand-night">
-            <video
-                ref="currentVideoRef"
-                :key="videos[currentVideoIndex]"
-                class="hero-media absolute inset-0 h-full w-full object-cover transition-opacity duration-800"
-                :class="isTransitioning ? 'opacity-0' : 'opacity-100'"
-                :src="videos[currentVideoIndex]"
-                autoplay
-                muted
-                playsinline
-                preload="auto"
-                controlslist="nodownload noplaybackrate"
-                disablePictureInPicture
-                oncontextmenu="return false;"
-                @canplay="startPlayback"
-                @ended="playNextVideo"
-            />
-
-            <video
-                ref="nextVideoRef"
-                :key="videos[nextVideoIndex]"
-                class="hero-media absolute inset-0 h-full w-full object-cover transition-opacity duration-800"
-                :class="isTransitioning ? 'opacity-100' : 'opacity-0'"
-                :src="videos[nextVideoIndex]"
-                autoplay
-                muted
-                playsinline
-                preload="auto"
-                controlslist="nodownload noplaybackrate"
-                disablePictureInPicture
-                oncontextmenu="return false;"
-                @canplay="startPlayback"
-            />
+            <div class="absolute inset-0">
+                <img
+                    :key="slides[currentSlideIndex]"
+                    :src="slides[currentSlideIndex]"
+                    class="h-full w-full object-cover transition-opacity duration-1000"
+                    alt="Andemia landscape"
+                />
+            </div>
 
             <div class="absolute inset-0 bg-brand-night/45" />
 

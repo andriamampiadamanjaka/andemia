@@ -20,6 +20,7 @@ const copy = choose({
         prospection: 'Prospection',
         partners: 'Partenaires',
         pages: 'Pages',
+        profiles: 'Profils',
         profile: 'Profil',
         logout: 'Se deconnecter',
     },
@@ -33,6 +34,7 @@ const copy = choose({
         prospection: 'Prospection',
         partners: 'Partners',
         pages: 'Pages',
+        profiles: 'Profiles',
         profile: 'Profile',
         logout: 'Log Out',
     },
@@ -115,6 +117,13 @@ const copy = choose({
                                     :active="route().current('admin.pages.*')"
                                 >
                                     {{ copy.pages }}
+                                </NavLink>
+                                <NavLink
+                                    v-if="$page.props.auth.user.profile_type === 'admin'"
+                                    :href="route('admin.profiles.index')"
+                                    :active="route().current('admin.profiles.*')"
+                                >
+                                    {{ copy.profiles }}
                                 </NavLink>
                             </div>
                         </div>
@@ -268,6 +277,13 @@ const copy = choose({
                             :active="route().current('admin.pages.*')"
                         >
                             {{ copy.pages }}
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            v-if="$page.props.auth.user.profile_type === 'admin'"
+                            :href="route('admin.profiles.index')"
+                            :active="route().current('admin.profiles.*')"
+                        >
+                            {{ copy.profiles }}
                         </ResponsiveNavLink>
                     </div>
 

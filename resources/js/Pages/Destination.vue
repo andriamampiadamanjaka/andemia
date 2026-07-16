@@ -36,6 +36,13 @@ const copy = choose({
         highlights: 'Temps forts',
         itinerary: 'Itineraire',
         bookingTitle: 'Comment organiser votre destination',
+        mapTitle: 'Carte de Madagascar',
+        mapSubtitle: 'Repérez chaque expérience sur l’île',
+        mapDescription: 'Chaque point correspond à un pack disponible sur cette page.',
+        mapLabel: 'destinations',
+        locationLabel: 'Emplacement',
+        openInGoogleMaps: 'Voir sur Google Maps',
+        mainMapQuery: 'Madagascar',
         bookingSteps: [
             ['01. Choix des envies', 'Partagez vos dates, vos regions preferees et le type d ambiance souhaite.'],
             ['02. Construction du parcours', 'Nous assemblons les etapes, les transferts et les experiences selon votre rythme.'],
@@ -57,6 +64,7 @@ const copy = choose({
                         theme: 'Ocean',
                         subtitle: 'Une immersion douce entre iles parfumees, eaux turquoise et lodges confidentiels.',
                         description: 'Nosy Be ouvre la porte a des journees en mer, des plages preservees, des couchers de soleil intenses et des experiences nautiques organisees avec soin.',
+                        location: 'Nosy Be, Madagascar',
                         highlights: ['Excursions vers Nosy Iranja ou Nosy Komba', 'Snorkeling et sorties privees en bateau', 'Hebergements premium en bord de mer'],
                         itinerary: ['Arrivee a Nosy Be', 'Journee d exploration marine', 'Ile et rencontre locale', 'Temps libre puis depart'],
                     },
@@ -68,6 +76,7 @@ const copy = choose({
                         theme: 'Grand Nord',
                         subtitle: 'Un voyage entre baies spectaculaires, montagnes, vents marins et paysages mineralises.',
                         description: 'Diego Suarez seduit par son relief, ses plages sauvages, ses eaux profondes et son acces aux parcs du Nord pour un itineraire plus actif.',
+                        location: 'Diego Suarez, Madagascar',
                         highlights: ['Baie de Diego Suarez', 'Montagne d Ambre', 'Mer d Emeraude'],
                         itinerary: ['Arrivee a Diego', 'Exploration de la baie', 'Parc national', 'Route panoramique et depart'],
                     },
@@ -87,6 +96,7 @@ const copy = choose({
                         theme: 'Signature',
                         subtitle: 'Un passage incontournable pour vivre l une des images les plus fortes de Madagascar.',
                         description: 'L Allee des Baobabs se decouvre au bon moment, avec une organisation precise pour profiter de la lumiere, des villages voisins et des paysages de Menabe.',
+                        location: 'Avenue des Baobabs, Morondava, Madagascar',
                         highlights: ['Coucher de soleil sur les baobabs', 'Paysages du Menabe', 'Extensions possibles vers Kirindy'],
                         itinerary: ['Arrivee a Morondava', 'Allee des Baobabs', 'Reserve de Kirindy en option', 'Retour ou extension'],
                     },
@@ -98,11 +108,18 @@ const copy = choose({
                         theme: 'Exploration',
                         subtitle: 'Une experience intense dans un labyrinthe de pierre classe au patrimoine mondial.',
                         description: 'Les Tsingy demandent une vraie preparation logistique, mais recompensent les voyageurs avec des panoramas, des ponts suspendus et une nature unique.',
+                        location: 'Tsingy de Bemaraha, Madagascar',
                         highlights: ['Grands Tsingy', 'Pirogue sur la Manambolo', 'Pistes et villages de l Ouest'],
                         itinerary: ['Route vers Bekopaka', 'Gorges de la Manambolo', 'Grands Tsingy', 'Retour vers Morondava'],
                     },
                 ],
             },
+        ],
+        mapMarkers: [
+            { id: 'nosy-be-map', sectionId: 'north', packId: 'nosy-be', label: 'Nosy Be', description: 'Plages, îles et eau turquoise', tag: 'Nord', x: 76, y: 30 },
+            { id: 'diego-map', sectionId: 'north', packId: 'diego', label: 'Diego Suarez', description: 'Baies, montagnes et grand nord', tag: 'Nord', x: 70, y: 20 },
+            { id: 'baobabs-map', sectionId: 'west', packId: 'baobabs', label: 'Baobabs', description: 'Coucher de soleil et paysages emblématiques', tag: 'Ouest', x: 28, y: 58 },
+            { id: 'tsingy-map', sectionId: 'west', packId: 'tsingy', label: 'Tsingy', description: 'Aventure minérale et patrimoine', tag: 'Ouest', x: 30, y: 72 },
         ],
     },
     en: {
@@ -126,6 +143,13 @@ const copy = choose({
         highlights: 'Highlights',
         itinerary: 'Itinerary',
         bookingTitle: 'How to organize your destination',
+        mapTitle: 'Madagascar map',
+        mapSubtitle: 'Locate each experience on the island',
+        mapDescription: 'Each point corresponds to a pack available on this page.',
+        mapLabel: 'destinations',
+        locationLabel: 'Location',
+        openInGoogleMaps: 'View on Google Maps',
+        mainMapQuery: 'Madagascar',
         bookingSteps: [
             ['01. Share your wishes', 'Send your dates, preferred regions and the atmosphere you want.'],
             ['02. Route design', 'We assemble stages, transfers and experiences around your pace.'],
@@ -147,6 +171,7 @@ const copy = choose({
                         theme: 'Ocean',
                         subtitle: 'A gentle immersion between scented islands, turquoise water and confidential lodges.',
                         description: 'Nosy Be opens the door to days at sea, preserved beaches, intense sunsets and carefully organized nautical experiences.',
+                        location: 'Nosy Be, Madagascar',
                         highlights: ['Excursions to Nosy Iranja or Nosy Komba', 'Snorkeling and private boat trips', 'Premium beachfront stays'],
                         itinerary: ['Arrival in Nosy Be', 'Marine exploration day', 'Island and local encounter', 'Free time then departure'],
                     },
@@ -158,6 +183,7 @@ const copy = choose({
                         theme: 'Great North',
                         subtitle: 'A journey through spectacular bays, mountains, sea winds and mineral landscapes.',
                         description: 'Diego Suarez charms with its relief, wild beaches, deep waters and access to northern parks for a more active itinerary.',
+                        location: 'Diego Suarez, Madagascar',
                         highlights: ['Diego Suarez bay', 'Amber Mountain', 'Emerald Sea'],
                         itinerary: ['Arrival in Diego', 'Bay exploration', 'National park', 'Scenic route and departure'],
                     },
@@ -177,6 +203,7 @@ const copy = choose({
                         theme: 'Signature',
                         subtitle: 'An essential passage to experience one of Madagascar strongest images.',
                         description: 'The Avenue of the Baobabs is best discovered at the right time, with precise organization for light, nearby villages and Menabe landscapes.',
+                        location: 'Avenue of the Baobabs, Morondava, Madagascar',
                         highlights: ['Sunset over the baobabs', 'Menabe landscapes', 'Possible extensions to Kirindy'],
                         itinerary: ['Arrival in Morondava', 'Avenue of the Baobabs', 'Optional Kirindy reserve', 'Return or extension'],
                     },
@@ -188,11 +215,18 @@ const copy = choose({
                         theme: 'Exploration',
                         subtitle: 'An intense experience in a stone labyrinth listed as World Heritage.',
                         description: 'The Tsingy require real logistical preparation, but reward travelers with panoramas, suspended bridges and unique nature.',
+                        location: 'Tsingy de Bemaraha, Madagascar',
                         highlights: ['Great Tsingy', 'Manambolo canoe ride', 'Western tracks and villages'],
                         itinerary: ['Route to Bekopaka', 'Manambolo gorges', 'Great Tsingy', 'Return to Morondava'],
                     },
                 ],
             },
+        ],
+        mapMarkers: [
+            { id: 'nosy-be-map', sectionId: 'north', packId: 'nosy-be', label: 'Nosy Be', description: 'Beaches, islands and turquoise water', tag: 'North', x: 76, y: 30 },
+            { id: 'diego-map', sectionId: 'north', packId: 'diego', label: 'Diego Suarez', description: 'Bays, mountains and great north', tag: 'North', x: 70, y: 20 },
+            { id: 'baobabs-map', sectionId: 'west', packId: 'baobabs', label: 'Baobabs', description: 'Sunset and iconic landscapes', tag: 'West', x: 28, y: 58 },
+            { id: 'tsingy-map', sectionId: 'west', packId: 'tsingy', label: 'Tsingy', description: 'Mineral adventure and heritage', tag: 'West', x: 30, y: 72 },
         ],
     },
 });
@@ -219,6 +253,7 @@ const dynamicSections = computed(() =>
             description: localized({ fr: pack.description_fr, en: pack.description_en }),
             highlights: pack[`highlights_${locale.value}`] ?? pack.highlights_fr ?? [],
             itinerary: pack[`itinerary_${locale.value}`] ?? pack.itinerary_fr ?? [],
+            location: localized({ fr: pack.location_fr, en: pack.location_en }) || pack.location || '',
             mediaUrl: pack.media_url,
             mediaType: pack.media_type,
         })),
@@ -228,9 +263,10 @@ const dynamicSections = computed(() =>
 const content = computed(() => ({
     ...copy.value,
     sections: dynamicSections.value.length ? dynamicSections.value : copy.value.sections,
+    mapMarkers: copy.value.mapMarkers || [],
 }));
 </script>
 
 <template>
-    <TravelShowcasePage :page="page" :content="content" />
+    <TravelShowcasePage :page="page" :content="content" :show-maps="true" />
 </template>

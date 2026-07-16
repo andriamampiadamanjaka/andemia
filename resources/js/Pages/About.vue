@@ -1,17 +1,10 @@
 <script setup>
-import { nextTick, onMounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import { choose } from '@/i18n';
-import video0 from '../../video/video0.mp4';
-import video1 from '../../video/video1.mp4';
-import video2 from '../../video/video2.mp4';
-
-const videos = [video0, video1, video2];
-const currentVideoIndex = ref(0);
-const nextVideoIndex = ref(1);
-const currentVideoRef = ref(null);
-const nextVideoRef = ref(null);
-const isTransitioning = ref(false);
+import slides from '../../image/carrousel-images';
+const currentSlideIndex = ref(0);
+let carouselInterval = null;
 
 const copy = choose({
     fr: {
@@ -31,12 +24,16 @@ const copy = choose({
             ['3', 'Jeunes entrepreneurs'],
         ],
         valuesEyebrow: 'Nos valeurs',
-        valuesTitle: 'Une maniere plus responsable de creer le voyage premium',
+        valuesTitle: 'Les principes qui guident chaque voyage',
         values: [
-            ['Local First', 'Soutenir les communautes, les talents et les entreprises locales.'],
-            ['Sustainability', 'Proteger l environnement unique de Madagascar pour les generations futures.'],
-            ['Transparency', 'Construire la confiance avec honnetete, clarte et integrite.'],
-            ['Adventure, Reimagined', 'Creer des voyages immersifs qui vont au-dela de l ordinaire.'],
+            ['Durabilite', 'Nous protegeons la biodiversite exceptionnelle de Madagascar tout en assurant que le tourisme cree des avantages durables pour les communautes locales et les generations futures.'],
+            ['Excellence', 'Nous poursuivons l excellence dans chaque detail, offrant des voyages fluides, raffines et inoubliables, adaptes a chaque voyageur.'],
+            ['Authenticite', 'Nous creons des connections authentiques avec le peuple, la culture et les traditions de Madagascar, offrant des experiences uniques et inimitables.'],
+            ['Autonomisation locale', 'Nous collaborons fievement avec les guides locaux, artisans, hotels et communautes, assurant que le tourisme soutient directement l economie et le patrimoine de Madagascar.'],
+            ['Innovation', 'Nous concevons continuellement des itineraires originaux et des experiences exclusives qui redefinissent le voyage de luxe a Madagascar.'],
+            ['Securite et fiabilite', 'Chaque voyage est soigneusement planifie selon les plus hauts standards de securite, de confort et d excellence operationnelle.'],
+            ['Respect', 'Nous respectons la nature, les cultures, les traditions et chaque individu que nous rencontrons, croyant que le voyage responsable commence par le respect mutuel.'],
+            ['Service personnalise', 'Chaque voyageur est unique. Nous ecoutons, anticipons les besoins et creons des experiences sur mesure qui depassent les attentes.'],
         ],
     },
     en: {
@@ -56,82 +53,47 @@ const copy = choose({
             ['3', 'Young entrepreneurs'],
         ],
         valuesEyebrow: 'Our Values',
-        valuesTitle: 'A more responsible way to craft premium travel',
+        valuesTitle: 'The principles that guide every journey',
         values: [
-            ['Local First', 'Supporting local communities, talents, and businesses.'],
-            ['Sustainability', 'Protecting Madagascar unique environment for future generations.'],
-            ['Transparency', 'Building trust through honesty, clarity and integrity.'],
-            ['Adventure, Reimagined', 'Creating immersive journeys beyond the ordinary.'],
+            ['Sustainability', 'We protect Madagascar\'s exceptional biodiversity while ensuring tourism creates lasting benefits for local communities and future generations.'],
+            ['Excellence', 'We pursue excellence in every detail, delivering seamless, refined and unforgettable journeys tailored to each traveler.'],
+            ['Authenticity', 'We create genuine connections with Madagascar\'s people, culture and traditions, offering experiences that cannot be replicated elsewhere.'],
+            ['Local Empowerment', 'We proudly collaborate with local guides, artisans, hotels and communities, ensuring tourism directly supports Madagascar\'s economy and heritage.'],
+            ['Innovation', 'We continuously design original itineraries and exclusive experiences that redefine luxury travel in Madagascar.'],
+            ['Safety & Reliability', 'Every journey is carefully planned with the highest standards of safety, comfort and operational excellence.'],
+            ['Respect', 'We respect nature, cultures, traditions and every individual we meet, believing responsible travel begins with mutual respect.'],
+            ['Personalized Service', 'Every traveler is unique. We listen, anticipate needs and create tailor-made experiences that exceed expectations.'],
         ],
     },
 });
 
-const playNextVideo = () => {
-    if (isTransitioning.value) return;
-
-    isTransitioning.value = true;
-    const nextIndex = (currentVideoIndex.value + 1) % videos.length;
-    nextVideoIndex.value = nextIndex;
-
-    nextTick(() => {
-        nextVideoRef.value?.play().catch(() => {});
-    });
-
-    setTimeout(() => {
-        currentVideoIndex.value = nextIndex;
-        isTransitioning.value = false;
-        nextTick(() => {
-            currentVideoRef.value?.play().catch(() => {});
-        });
-    }, 800);
-};
-
-const startPlayback = async () => {
-    await nextTick();
-    currentVideoRef.value?.play().catch(() => {});
-    nextVideoRef.value?.play().catch(() => {});
+const startCarousel = () => {
+    clearInterval(carouselInterval);
+    carouselInterval = setInterval(() => {
+        currentSlideIndex.value = (currentSlideIndex.value + 1) % slides.length;
+    }, 5000);
 };
 
 onMounted(() => {
-    startPlayback();
+    startCarousel();
+});
+
+onUnmounted(() => {
+    clearInterval(carouselInterval);
 });
 </script>
 
 <template>
     <GuestLayout :overlay-header="true">
         <section class="relative h-screen w-full overflow-hidden bg-brand-night">
-            <video
-                ref="currentVideoRef"
-                :key="videos[currentVideoIndex]"
-                class="hero-media absolute inset-0 h-full w-full object-cover transition-opacity duration-800"
-                :class="isTransitioning ? 'opacity-0' : 'opacity-100'"
-                :src="videos[currentVideoIndex]"
-                autoplay
-                muted
-                playsinline
-                preload="auto"
-                controlslist="nodownload noplaybackrate"
-                disablePictureInPicture
-                oncontextmenu="return false;"
-                @canplay="startPlayback"
-                @ended="playNextVideo"
-            />
-
-            <video
-                ref="nextVideoRef"
-                :key="videos[nextVideoIndex]"
-                class="hero-media absolute inset-0 h-full w-full object-cover transition-opacity duration-800"
-                :class="isTransitioning ? 'opacity-100' : 'opacity-0'"
-                :src="videos[nextVideoIndex]"
-                autoplay
-                muted
-                playsinline
-                preload="auto"
-                controlslist="nodownload noplaybackrate"
-                disablePictureInPicture
-                oncontextmenu="return false;"
-                @canplay="startPlayback"
-            />
+            <div class="absolute inset-0">
+                <img
+                    :key="slides[currentSlideIndex]"
+                    :src="slides[currentSlideIndex]"
+                    class="h-full w-full object-cover transition-opacity duration-1000"
+                    alt="Andemia landscape"
+                />
+            </div>
 
             <div class="absolute inset-0 bg-brand-night/50" />
 

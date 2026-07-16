@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\PartnerLogoController;
 use App\Http\Controllers\Admin\ProspectionController;
 use App\Http\Controllers\Admin\TravelShowcasePackController;
 use App\Http\Controllers\Admin\TravelShowcaseSectionController;
+use App\Http\Controllers\Admin\UserProfileController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\LuxuryJourneyController;
@@ -77,6 +78,15 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
     Route::get('/photos', function () {
         return Inertia::render('Admin/Photos/Index');
     })->name('photos.index');
+
+    Route::middleware('admin')->group(function () {
+        Route::get('/profiles', [UserProfileController::class, 'index'])->name('profiles.index');
+        Route::get('/profiles/create', [UserProfileController::class, 'create'])->name('profiles.create');
+        Route::post('/profiles', [UserProfileController::class, 'store'])->name('profiles.store');
+        Route::get('/profiles/{user}/edit', [UserProfileController::class, 'edit'])->name('profiles.edit');
+        Route::patch('/profiles/{user}', [UserProfileController::class, 'update'])->name('profiles.update');
+        Route::delete('/profiles/{user}', [UserProfileController::class, 'destroy'])->name('profiles.destroy');
+    });
 
     Route::get('/luxury-journeys', [LuxuryJourneySectionController::class, 'index'])->name('luxury-journeys.index');
     Route::get('/luxury-journeys/sections/create', [LuxuryJourneySectionController::class, 'create'])->name('luxury-journeys.sections.create');
