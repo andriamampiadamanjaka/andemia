@@ -15,6 +15,17 @@ const formData = ref({
     agreeToTerms: false,
 });
 
+const notification = ref(null);
+const notificationType = ref('success');
+
+const showNotification = (message, type = 'success') => {
+    notification.value = message;
+    notificationType.value = type;
+    window.setTimeout(() => {
+        notification.value = null;
+    }, 5000);
+};
+
 const copy = choose({
     fr: {
         heroEyebrow: 'Contact et reservation',
@@ -173,12 +184,12 @@ const resetForm = () => {
 
 const submitForm = async () => {
     if (!formData.value.fullName || !formData.value.email || !formData.value.phone || !formData.value.message) {
-        alert(copy.value.alerts.required);
+        showNotification(copy.value.alerts.required, 'error');
         return;
     }
 
     if (!formData.value.agreeToTerms) {
-        alert(copy.value.alerts.terms);
+        showNotification(copy.value.alerts.terms, 'error');
         return;
     }
 
@@ -193,25 +204,30 @@ const submitForm = async () => {
         });
 
         if (response.ok) {
-            alert(copy.value.alerts.success);
+            showNotification(copy.value.alerts.success, 'success');
             resetForm();
         } else {
-            alert(copy.value.alerts.error);
+            showNotification(copy.value.alerts.error, 'error');
         }
     } catch (error) {
         console.error('Error:', error);
-        alert(copy.value.alerts.error);
+        showNotification(copy.value.alerts.error, 'error');
     }
 };
 </script>
 
 <template>
     <GuestLayout>
+        <div v-if="notification" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" aria-live="polite" @click.self="notification = null">
+            <div class="w-full max-w-xl rounded-3xl border px-6 py-5 text-sm font-medium shadow-2xl transition duration-300" :class="notificationType === 'success' ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-rose-300 bg-rose-50 text-rose-800'">
+                {{ notification }}
+            </div>
+        </div>
         <section class="relative overflow-hidden bg-brand-gradient py-24 text-brand-ice">
             <div class="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgb(56_148_178/0.28),transparent_34%)]" />
             <div class="relative mx-auto grid max-w-6xl gap-10 px-6 lg:grid-cols-[1fr_0.72fr] lg:items-end">
                 <div>
-                    <p class="text-sm uppercase tracking-[0.3em] text-brand-blue">{{ copy.heroEyebrow }}</p>
+                    <p class="text-sm uppercase tracking-[0.3em] text-orange-500">{{ copy.heroEyebrow }}</p>
                     <h1 class="mt-4 max-w-3xl text-4xl font-semibold sm:text-6xl">{{ copy.heroTitle }}</h1>
                     <p class="mt-6 max-w-3xl text-lg leading-8 text-brand-ice/85">{{ copy.heroText }}</p>
                 </div>
@@ -244,6 +260,17 @@ const submitForm = async () => {
                         </div>
 
                         <form @submit.prevent="submitForm" class="grid gap-6 p-6 sm:p-8 md:grid-cols-2">
+                            <div v-if="notification" class="md:col-span-2">
+                                <div :class="[
+                                    'rounded-3xl border px-4 py-4 text-sm font-medium shadow-md',
+                                    notificationType === 'success'
+                                        ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                                        : 'border-rose-300 bg-rose-50 text-rose-800',
+                                ]"
+                                >
+                                    {{ notification }}
+                                </div>
+                            </div>
                             <div>
                                 <label for="fullName" class="block text-sm font-medium text-brand-night/75">{{ copy.labels.fullName }}</label>
                                 <input v-model="formData.fullName" type="text" id="fullName" :placeholder="copy.placeholders.fullName" class="mt-2 w-full rounded-lg border border-brand-blue/20 bg-brand-ice/40 px-4 py-3 text-brand-night placeholder-brand-night/35 focus:border-brand-blue focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-blue/10" required />
@@ -313,11 +340,11 @@ const submitForm = async () => {
                         <div class="space-y-4">
                             <div class="rounded-lg bg-brand-ice p-4">
                                 <p class="text-xs uppercase tracking-[0.2em] text-brand-night/45">{{ copy.email }}</p>
-                                <p class="mt-1 font-semibold text-brand-night">contact@andemia.mg</p>
+                                <p class="mt-1 font-semibold text-brand-night">contact@andemiabespoketravel.mg</p>
                             </div>
                             <div class="rounded-lg bg-brand-ice p-4">
                                 <p class="text-xs uppercase tracking-[0.2em] text-brand-night/45">{{ copy.phone }}</p>
-                                <p class="mt-1 font-semibold text-brand-night">+261 XX XXX XXXX</p>
+                                <p class="mt-1 font-semibold text-brand-night">+261325764508</p>
                             </div>
                             <div class="rounded-lg bg-brand-ice p-4">
                                 <p class="text-xs uppercase tracking-[0.2em] text-brand-night/45">{{ copy.location }}</p>

@@ -9,6 +9,21 @@ use Inertia\Response;
 
 class PageController extends Controller
 {
+    public function home(): Response
+    {
+        $sections = TravelShowcaseSection::query()
+            ->where('page_key', 'destination')
+            ->where('is_active', true)
+            ->with(['packs' => fn ($query) => $query->where('is_active', true)])
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        return Inertia::render('Home', [
+            'showcaseSections' => $sections,
+        ]);
+    }
+
     public function destination(): Response
     {
         return $this->render('Destination', 'destination');

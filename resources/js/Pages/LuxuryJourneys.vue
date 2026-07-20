@@ -171,19 +171,19 @@ onUnmounted(() => {
     <GuestLayout :overlay-header="true">
         <section class="relative h-screen w-full overflow-hidden bg-brand-night">
             <div class="absolute inset-0">
-                <img
-                    :key="slides[currentSlideIndex]"
-                    :src="slides[currentSlideIndex]"
-                    class="h-full w-full object-cover transition-opacity duration-1000"
-                    alt="Andemia landscape"
-                />
+                <Transition name="swipe" mode="out-in">
+                    <img
+                        :key="slides[currentSlideIndex]"
+                        :src="slides[currentSlideIndex]"
+                        class="h-full w-full object-cover"
+                        alt="Andemia landscape"
+                    />
+                </Transition>
             </div>
-
-            <div class="absolute inset-0 bg-brand-night/45" />
 
             <div class="hero-copy relative z-10 flex h-full items-center justify-center px-6 text-center text-brand-ice">
                 <div class="max-w-4xl">
-                    <p class="text-sm uppercase tracking-[0.35em] text-brand-blue">{{ copy.heroEyebrow }}</p>
+                    <p class="text-sm uppercase tracking-[0.35em] text-orange-500">{{ copy.heroEyebrow }}</p>
                     <h1 class="mt-5 text-4xl font-bold sm:text-6xl">
                         {{ copy.heroTitle }}
                     </h1>
